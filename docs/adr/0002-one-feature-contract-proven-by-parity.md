@@ -23,11 +23,15 @@ summation order, or a currency read as a string.
 - The ONNX file carries its feature list, version and thresholds as metadata. The service
   refuses to start if that list differs from what the build computes, and a test proves
   it with a deliberately mislabelled model.
-- CI retrains from `model/train.py` on Linux. The ONNX model and the model card must be
-  byte for byte identical to the committed ones, which were trained on macOS. The
-  fixture's features must be identical, and its scores within 1e-9: scikit-learn's float
-  output differs in the last digits between CPU architectures, while the trained model
-  does not.
+- CI retrains from `model/train.py` on Linux and compares the result with the committed
+  artifacts, trained on macOS:
+  - the model card must be identical
+  - the model must have identical metadata and tree structure, with split thresholds,
+    leaf values and predictions within 1e-6
+  - the fixture's features must be identical, with scores within 1e-9
+
+  Byte identity across CPU architectures is not possible: scikit-learn's floating-point
+  results differ in the last bits between them.
 
 ## Consequences
 

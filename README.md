@@ -51,10 +51,16 @@ before large ones. Results on the held-out final six days ([model card](docs/mod
 | ONNX vs scikit-learn scores | within 1e-5, asserted at export (5.6e-7 on arm64, 1.2e-6 on x86-64) |
 
 The data is synthetic, so these numbers show the pipeline working, not real-world fraud
-performance. Training is deterministic. CI retrains on Linux and fails unless the ONNX model and the
-model card are byte for byte identical to the committed ones, which were trained on
-macOS. It also requires the parity fixture's features to be identical, and its scores
-to agree within 1e-9.
+performance. Training is deterministic. CI retrains on Linux and compares the result with the committed
+artifacts, which were trained on macOS:
+
+- the model card must be identical
+- the model must have the same trees and metadata, with parameters and predictions within
+  1e-6
+- the parity fixture's features must be identical, with scores within 1e-9
+
+The files are not byte for byte identical across CPU architectures: scikit-learn's
+floating-point results differ in the last bits.
 
 ## Features
 
