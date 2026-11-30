@@ -1,0 +1,6 @@
+target/
+model/.venv/
+__pycache__/
+.DS_Store
+*.iml
+.idea/
