@@ -1,0 +1,74 @@
+# Kafka Streams instances share the work by partition: scale up to the input topic's
+# partition count. State (each card's last day) lives in RocksDB on an emptyDir and is
+# restored from its changelog topic when a pod moves; standby replicas make that fast.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-scoring-stream
+  namespace: payments
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: fraud-scoring-stream}
+  template:
+    metadata:
+      labels: {app: fraud-scoring-stream}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      terminationGracePeriodSeconds: 45  # streams.close() waits up to 30s
+      containers:
+        - name: stream
+          image: ghcr.io/muhfawad1/fraud-scoring-stream:0.1.0
+          env:
+            - {name: BOOTSTRAP_SERVERS, value: "kafka-bootstrap.kafka.svc:9092"}
+            - {name: APPLICATION_ID, value: fraud-scoring}
+            - {name: STREAM_THREADS, value: "2"}
+            - {name: STATE_DIR, value: /var/lib/fraud-scoring}
+          ports:
+            - {name: metrics, containerPort: 9090}
+          readinessProbe:
+            httpGet: {path: /readyz, port: metrics}
+          livenessProbe:
+            httpGet: {path: /healthz, port: metrics}
+            initialDelaySeconds: 20
+          resources:
+            requests: {cpu: 500m, memory: 768Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: state, mountPath: /var/lib/fraud-scoring}
+            - {name: tmp, mountPath: /tmp}  # ONNX Runtime unpacks its native library here
+      volumes:
+        - name: state
+          emptyDir: {sizeLimit: 2Gi}
+        - name: tmp
+          emptyDir: {sizeLimit: 256Mi}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fraud-scoring-stream
+  namespace: payments
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: fraud-scoring-stream}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-scoring-stream-metrics
+  namespace: payments
+  labels: {app: fraud-scoring-stream}
+spec:
+  selector: {app: fraud-scoring-stream}
+  ports:
+    - {name: metrics, port: 9090, targetPort: metrics}
