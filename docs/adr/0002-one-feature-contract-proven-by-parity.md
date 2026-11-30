@@ -30,8 +30,10 @@ summation order, or a currency read as a string.
     leaf values and predictions within 1e-6
   - the fixture's features must be identical, with scores within 1e-9
 
-  Byte identity across CPU architectures is not possible: scikit-learn's floating-point
-  results differ in the last bits between them.
+  Measured on CI, the Linux retrain matches the macOS model exactly: structure,
+  metadata, parameters and predictions, with a difference of 0. The files still differ
+  in serialization, so a byte comparison would be a false alarm. scikit-learn's scores
+  differ by at most 2.2e-16 between the two architectures.
 
 ## Consequences
 

@@ -1,8 +1,8 @@
 """Compare a regenerated parity fixture with the committed one.
 
-Training is deterministic (the ONNX model is byte for byte identical across machines), but
-scikit-learn's float output differs in the last digits between CPU architectures. Events,
-labels and features must be identical; scores must agree to 1e-9.
+Training is deterministic, but scikit-learn's scores differ in the last digits between CPU
+architectures (at most 2.2e-16 between macOS arm64 and Linux x86-64). Events, labels and
+features must be identical; scores must agree to 1e-9.
 
     uv run python compare_fixture.py committed.jsonl ../src/test/resources/parity.jsonl
 """

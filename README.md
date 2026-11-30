@@ -59,8 +59,10 @@ artifacts, which were trained on macOS:
   1e-6
 - the parity fixture's features must be identical, with scores within 1e-9
 
-The files are not byte for byte identical across CPU architectures: scikit-learn's
-floating-point results differ in the last bits.
+On Linux the retrained model's structure, metadata, parameters and predictions match the
+committed macOS model exactly, with a difference of 0. The ONNX files still differ byte for
+byte in serialization. scikit-learn's own scores differ by at most 2.2e-16 between the two
+architectures.
 
 ## Features
 

@@ -1,10 +1,10 @@
 """Compare a retrained ONNX model with the committed one.
 
-Retraining gives the same trees on every machine, but scikit-learn's floating-point
-arithmetic differs in the last bits between CPU architectures, so the files are not byte
-for byte identical across them. The models must still be the same model: identical
-metadata (version, features, thresholds), identical tree structure, split thresholds and
-leaf values within 1e-6, and predictions within 1e-6.
+Retraining gives the same model on every machine (on CI, a Linux retrain matches the
+committed macOS model with a parameter and prediction difference of 0), but the ONNX
+files differ in serialization, so comparing bytes would be a false alarm. The models must
+be the same model: identical metadata (version, features, thresholds), identical tree
+structure, split thresholds and leaf values within 1e-6, and predictions within 1e-6.
 
     uv run python compare_model.py committed.onnx retrained.onnx fixture.jsonl
 """
