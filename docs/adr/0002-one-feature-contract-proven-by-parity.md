@@ -1,0 +1,34 @@
+# ADR 0002: One feature contract, two implementations, proven equal by a parity test
+
+- **Status:** Accepted
+- **Date:** 2026-11-30
+
+## Context
+
+The model is trained in Python and served in Java. Training/serving skew is a common and
+silent failure in production ML: the two sides compute a feature differently, and the
+model's accuracy quietly drops. Examples are an off-by-one window boundary, another
+summation order, or a currency read as a string.
+
+## Decision
+
+- The features are defined once, in `model/train.py` (`FeatureState`), and implemented
+  again in `FeatureExtractor.java`. The window boundaries, the order and even the
+  summation order match.
+- Training writes `parity.jsonl`: over 2,000 events from 40 cards in arrival order, fraud
+  included, each with the features and the scikit-learn score that training computed.
+- `ParityTest` replays those events through the Java code. The features must match to a
+  relative 1e-6, and the Java ONNX score must match scikit-learn to 1e-5.
+  `FraudTopologyTest` repeats the score check through the real topology and state store.
+- The ONNX file carries its feature list, version and thresholds as metadata. The service
+  refuses to start if that list differs from what the build computes, and a test proves
+  it with a deliberately mislabelled model.
+- CI retrains from `model/train.py` and fails unless the model, the fixture and the model
+  card come out byte for byte identical to what is committed.
+
+## Consequences
+
+- A change to either side's features fails a test before it reaches a payment.
+- A new feature means changing both sides and retraining, then committing all three
+  artifacts together. That is deliberate friction.
+- ONNX Runtime and scikit-learn agree to within 6e-7 on the held-out set (model card).
