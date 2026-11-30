@@ -48,11 +48,13 @@ before large ones. Results on the held-out final six days ([model card](docs/mod
 | Average precision | 0.773 |
 | Fraud caught by review or decline (top 1% of traffic) | 85.1%, at 40.1% precision |
 | Fraud declined automatically (precision >= 90%) | 64.9% |
-| Largest ONNX vs scikit-learn score difference | 5.6e-7 |
+| ONNX vs scikit-learn scores | within 1e-5, asserted at export (5.6e-7 on arm64, 1.2e-6 on x86-64) |
 
 The data is synthetic, so these numbers show the pipeline working, not real-world fraud
-performance. Training is deterministic: CI retrains and fails unless the model, the parity
-fixture and the model card are identical to the committed ones.
+performance. Training is deterministic. CI retrains on Linux and fails unless the ONNX model and the
+model card are byte for byte identical to the committed ones, which were trained on
+macOS. It also requires the parity fixture's features to be identical, and its scores
+to agree within 1e-9.
 
 ## Features
 

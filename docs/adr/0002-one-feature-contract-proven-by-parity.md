@@ -23,12 +23,16 @@ summation order, or a currency read as a string.
 - The ONNX file carries its feature list, version and thresholds as metadata. The service
   refuses to start if that list differs from what the build computes, and a test proves
   it with a deliberately mislabelled model.
-- CI retrains from `model/train.py` and fails unless the model, the fixture and the model
-  card come out byte for byte identical to what is committed.
+- CI retrains from `model/train.py` on Linux. The ONNX model and the model card must be
+  byte for byte identical to the committed ones, which were trained on macOS. The
+  fixture's features must be identical, and its scores within 1e-9: scikit-learn's float
+  output differs in the last digits between CPU architectures, while the trained model
+  does not.
 
 ## Consequences
 
 - A change to either side's features fails a test before it reaches a payment.
 - A new feature means changing both sides and retraining, then committing all three
   artifacts together. That is deliberate friction.
-- ONNX Runtime and scikit-learn agree to within 6e-7 on the held-out set (model card).
+- ONNX Runtime and scikit-learn agree within 1e-5 on the held-out set, asserted at export.
+  Measured: 5.6e-7 on arm64 and 1.2e-6 on x86-64.

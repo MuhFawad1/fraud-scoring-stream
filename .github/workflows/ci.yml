@@ -33,10 +33,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: cp src/test/resources/parity.jsonl "${RUNNER_TEMP}/parity.committed.jsonl"
       - run: uv run --locked python train.py
         working-directory: model
-      - name: Regenerated model, parity fixture and model card are identical
-        run: git diff --exit-code -- src/main/resources/model src/test/resources docs/model-card.md
+      - name: The model and the model card are byte for byte identical
+        run: git diff --exit-code -- src/main/resources/model src/test/resources/model-wrong-features.onnx docs/model-card.md
+      - name: The parity fixture matches (scores within 1e-9 across CPU architectures)
+        run: uv run --locked python compare_fixture.py "${RUNNER_TEMP}/parity.committed.jsonl" ../src/test/resources/parity.jsonl
+        working-directory: model
 
   image:
     name: Image builds and has no fixable HIGH/CRITICAL vulnerabilities

@@ -229,7 +229,7 @@ model is always tested on transactions later than any it learned from.
 | Decline threshold (precision >= 90%) | {decline:.4f} |
 | Fraud declined automatically (recall) | {decline_recall:.2%} |
 | Share of traffic sent to review or decline | {flagged.mean():.2%} |
-| Largest ONNX vs scikit-learn score difference | {gap:.2e} |
+| ONNX vs scikit-learn scores on the test period | within 1e-5 (asserted at export) |
 
 **Limits:** synthetic data teaches the injected patterns, not real fraud. Use the
 pipeline, not this model, as the reference.
