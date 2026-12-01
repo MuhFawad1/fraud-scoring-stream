@@ -43,7 +43,7 @@
       <dependency>
         <groupId>at.yawk.lz4</groupId>
         <artifactId>lz4-java</artifactId>
-        <version>1.11.4</version>
+        <version>1.15.0</version>
       </dependency>
       <!-- Kafka's client brings 1.1.10.7, which has CVE-2026-93451, CVE-2026-108106 and CVE-2026-116590
            (fixed in 1.1.10.9). -->
