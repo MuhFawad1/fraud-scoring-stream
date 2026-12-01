@@ -4,6 +4,7 @@
 ![Java 25](https://img.shields.io/badge/java-25-007396)
 ![Kafka Streams 4.4](https://img.shields.io/badge/kafka%20streams-4.4-231F20)
 ![ONNX Runtime](https://img.shields.io/badge/onnx%20runtime-1.32-005CED)
+[![Hugging Face model](https://img.shields.io/badge/Hugging%20Face-fraud--scoring--model-FFD21E)](https://huggingface.co/MuhFawad1/fraud-scoring-model)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **A reference implementation** of streaming fraud detection for card payments. Each
@@ -49,6 +50,12 @@ before large ones. Results on the held-out final six days ([model card](docs/mod
 | Fraud caught by review or decline (top 1% of traffic) | 85.1%, at 40.1% precision |
 | Fraud declined automatically (precision >= 90%) | 64.9% |
 | ONNX vs scikit-learn scores | within 1e-5, asserted at export (5.6e-7 on arm64, 1.2e-6 on x86-64) |
+
+The model is published on Hugging Face as
+[MuhFawad1/fraud-scoring-model](https://huggingface.co/MuhFawad1/fraud-scoring-model) (tag `fraud-v1`),
+with this repository's parity fixture and a script that checks a download against it. The file
+there is byte-identical to `src/main/resources/model/fraud-v1.onnx`. To run the service with it,
+download it and set `MODEL_PATH`.
 
 The data is synthetic, so these numbers show the pipeline working, not real-world fraud
 performance. Training is deterministic. CI retrains on Linux and compares the result with the committed
